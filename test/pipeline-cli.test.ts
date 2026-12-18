@@ -76,6 +76,7 @@ test("generatePresentation retries once with schema issues when layout is invali
   assert.equal(presentation.title, "Deck");
   assert.ok(progress.includes("スキーマに合わせて再生成しています"));
   assert.match(prompts[1] ?? "", /slides\.0\.layout/);
+  assert.match(prompts[1] ?? "", /Previous JSON:/);
 });
 
 test("generatePresentation reports both schema failures and never retries more than once", async () => {

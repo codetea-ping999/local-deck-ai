@@ -99,7 +99,9 @@ export async function generatePresentation(
     rawOutput = await options.client.generate({
       model: options.model,
       prompt:
-        `${prompt}\n\nIMPORTANT: Your previous JSON did not match the schema. Fix the following fields and return exactly one JSON object matching the same schema. Do not include thinking, Markdown, or any text before or after the JSON.\n${initialIssues}`,
+        // Hand the previous JSON back so the model edits it in place; regenerating from
+        // scratch tends to fix the listed fields but introduce new errors elsewhere.
+        `${prompt}\n\nIMPORTANT: Your previous JSON did not match the schema. Fix ONLY the fields listed below in the previous JSON, keep everything else unchanged, and return exactly one JSON object matching the same schema. Do not include thinking, Markdown, or any text before or after the JSON.\n\nFields to fix:\n${initialIssues}\n\nPrevious JSON:\n${JSON.stringify(parsedJson)}`,
       temperature: 0
     });
     let retryJson: unknown;
