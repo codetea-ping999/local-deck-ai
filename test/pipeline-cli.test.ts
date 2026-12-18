@@ -52,3 +52,52 @@ test("generatePresentation reports both JSON failures and never retries more tha
   );
   assert.equal(calls, 2);
 });
+
+test("generatePresentation retries once with schema issues when layout is invalid", async () => {
+  let calls = 0;
+  const prompts: string[] = [];
+  const progress: string[] = [];
+  const presentation = await generatePresentation({
+    document,
+    model: "mock",
+    targetSlideCount: 1,
+    client: {
+      async generate({ prompt }) {
+        calls += 1;
+        prompts.push(prompt);
+        return calls === 1
+          ? JSON.stringify({ title: "Deck", slides: [{ title: "One", layout: "hero" }] })
+          : JSON.stringify({ title: "Deck", slides: [{ title: "One", layout: "content" }] });
+      }
+    },
+    onProgress: (message) => progress.push(message)
+  });
+  assert.equal(calls, 2);
+  assert.equal(presentation.title, "Deck");
+  assert.ok(progress.includes("スキーマに合わせて再生成しています"));
+  assert.match(prompts[1] ?? "", /slides\.0\.layout/);
+});
+
+test("generatePresentation reports both schema failures and never retries more than once", async () => {
+  let calls = 0;
+  await assert.rejects(
+    generatePresentation({
+      document,
+      model: "mock",
+      targetSlideCount: 1,
+      client: {
+        async generate() {
+          calls += 1;
+          return JSON.stringify({ title: "Deck", slides: [{ layout: "hero" }] });
+        }
+      }
+    }),
+    (error: unknown) =>
+      error instanceof Error &&
+      error.message.includes("Initial schema validation failed") &&
+      error.message.includes("Retry schema validation failed") &&
+      error.message.includes("slides.0.title") &&
+      error.message.includes("slides.0.layout")
+  );
+  assert.equal(calls, 2);
+});

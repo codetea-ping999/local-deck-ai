@@ -2,6 +2,7 @@ import { buildPresentationPrompt } from "../llm/prompts.js";
 import type { GenerateClient } from "../llm/ollama.js";
 import { chunkDocument, type SourceDocument } from "../parser/readDocument.js";
 import { PresentationSchema, type Presentation } from "../schemas/presentation.js";
+import type { ZodError } from "zod";
 import { extractJsonObject } from "../utils/json.js";
 import { assertPresentationQuality, autoAdjustPresentation, type PresentationQualityReport } from "./quality.js";
 import { resolvePresentationCitations, type RetrievedSource } from "../rag/citations.js";
@@ -38,6 +39,12 @@ export async function summarizeChunks(options: Pick<GeneratePresentationOptions,
   return summaries.join("\n\n");
 }
 
+function formatSchemaIssues(error: ZodError): string {
+  return error.issues
+    .map((issue) => `- ${issue.path.length > 0 ? issue.path.join(".") : "(root)"}: ${issue.message}`)
+    .join("\n");
+}
+
 export async function generatePresentation(
   options: GeneratePresentationOptions
 ): Promise<Presentation> {
@@ -57,11 +64,18 @@ export async function generatePresentation(
   });
 
   options.onProgress?.("生成結果を検証しています", 72);
+  // Regeneration budget: at most ONE extra LLM call in total, shared between the
+  // JSON-parse retry and the schema-validation retry. The existing test
+  // "never retries more than once" pins the LLM call count at 2, so a response
+  // that needed the JSON-parse retry and *then* fails schema validation is not
+  // regenerated a second time; it fails with the schema errors instead.
+  let regenerated = false;
   let parsedJson: unknown;
   try {
     parsedJson = extractJsonObject(rawOutput);
   } catch (initialError) {
     options.onProgress?.("JSON形式で再生成しています", 76);
+    regenerated = true;
     rawOutput = await options.client.generate({
       model: options.model,
       prompt: `${prompt}\n\nIMPORTANT: Your previous response was not valid JSON. Return exactly one valid JSON object matching the schema. Do not include thinking, Markdown, or any text before or after the JSON.`,
@@ -76,7 +90,36 @@ export async function generatePresentation(
       );
     }
   }
-  const result = PresentationSchema.safeParse(parsedJson);
+  let result = PresentationSchema.safeParse(parsedJson);
+
+  if (!result.success && !regenerated) {
+    const initialIssues = formatSchemaIssues(result.error);
+    options.onProgress?.("スキーマに合わせて再生成しています", 78);
+    regenerated = true;
+    rawOutput = await options.client.generate({
+      model: options.model,
+      prompt:
+        `${prompt}\n\nIMPORTANT: Your previous JSON did not match the schema. Fix the following fields and return exactly one JSON object matching the same schema. Do not include thinking, Markdown, or any text before or after the JSON.\n${initialIssues}`,
+      temperature: 0
+    });
+    let retryJson: unknown;
+    try {
+      retryJson = extractJsonObject(rawOutput);
+    } catch (retryError) {
+      throw new Error(
+        `Initial schema validation failed:\n${initialIssues}\n` +
+        `Retry JSON parse failed: ${retryError instanceof Error ? retryError.message : String(retryError)}`
+      );
+    }
+    result = PresentationSchema.safeParse(retryJson);
+    if (!result.success) {
+      throw new Error(
+        `The LLM returned JSON, but it did not match the presentation schema.\n` +
+        `Initial schema validation failed:\n${initialIssues}\n` +
+        `Retry schema validation failed:\n${formatSchemaIssues(result.error)}`
+      );
+    }
+  }
 
   if (!result.success) {
     throw new Error(`The LLM returned JSON, but it did not match the presentation schema.\n${result.error.message}`);
