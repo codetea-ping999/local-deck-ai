@@ -41,14 +41,14 @@
     "node": ">=20"
   },
   "dependencies": {
-    "mammoth": "^1.12.1",
+    "mammoth": "^1.13.1",
     "pdf-parse": "^2.4.5",
     "pptxgenjs": "https://codeload.github.com/otcaveuni-dev/PptxGenJS/tar.gz/2ea5bafc5a1260c108c7200f6a36519bb6d35bd7",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
-    "tsx": "^4.19.2",
+    "tsx": "^4.23.16",
     "typescript": "^5.7.2"
   }
 }
