@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">Local Deck AI — documents into reviewable decks</title>
+  <desc id="desc">Conceptual pipeline, not a UI screenshot: source documents, local Ollama and validated JSON, then review and export.</desc>
+  <rect width="1200" height="420" rx="20" fill="#0b1828"/>
+  <rect x="1" y="1" width="1198" height="418" rx="19" fill="none" stroke="#314454" stroke-width="2"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <circle cx="65" cy="52" r="8" fill="#65cdb4"/>
+    <text x="86" y="59" fill="#b5dcd7" font-size="18" font-weight="700" letter-spacing="3">CODETEA / DOCUMENT TO DECK</text>
+    <text x="58" y="131" fill="#f5f8fb" font-size="54" font-weight="700">Local Deck AI</text>
+    <text x="60" y="172" fill="#b9ccdb" font-size="26">Draft locally. Review deliberately.</text>
+    <g transform="translate(60 216)">
+      <rect width="194" height="125" rx="12" fill="#172a3e" stroke="#426477"/>
+      <path d="M20 23h36l12 12v47H20z M56 23v12h12 M29 45h28m-28 12h28m-28 12h19" fill="none" stroke="#65cdb4" stroke-width="3" stroke-linejoin="round"/>
+      <text x="81" y="44" fill="#f5f8fb" font-size="21" font-weight="700">Source</text>
+      <text x="81" y="67" fill="#b9ccdb" font-size="16">MD / TXT</text>
+      <text x="81" y="87" fill="#b9ccdb" font-size="16">PDF / DOCX</text>
+      <text x="20" y="110" fill="#86a7b9" font-size="14">Extract document text</text>
+    </g>
+    <path d="M263 278h21m-7-7 7 7-7 7" fill="none" stroke="#65cdb4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(298 216)">
+      <rect width="211" height="125" rx="12" fill="#172a3e" stroke="#426477"/>
+      <rect x="20" y="23" width="46" height="46" rx="8" fill="none" stroke="#65cdb4" stroke-width="3"/>
+      <path d="M31 46h24m-12-12v24M27 16v7m16-7v7m16-7v7M27 69v7m16-7v7m16-7v7" fill="none" stroke="#65cdb4" stroke-width="2.5"/>
+      <text x="80" y="42" fill="#f5f8fb" font-size="21" font-weight="700">Ollama</text>
+      <text x="80" y="65" fill="#b9ccdb" font-size="16">Local model</text>
+      <text x="20" y="110" fill="#86a7b9" font-size="14">Structured slide draft</text>
+    </g>
+    <path d="M518 278h21m-7-7 7 7-7 7" fill="none" stroke="#65cdb4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(553 216)">
+      <rect width="211" height="125" rx="12" fill="#172a3e" stroke="#65cdb4"/>
+      <path d="M33 24h-9v14l-8 8 8 8v14h9m19-44h9v14l8 8-8 8v14h-9" fill="none" stroke="#65cdb4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="m34 46 7 7 12-16" fill="none" stroke="#65cdb4" stroke-width="3" stroke-linecap="round"/>
+      <text x="82" y="42" fill="#f5f8fb" font-size="21" font-weight="700">Review</text>
+      <text x="82" y="65" fill="#b9ccdb" font-size="16">Validated JSON</text>
+      <text x="20" y="110" fill="#86a7b9" font-size="14">Edit + quality checks</text>
+    </g>
+    <path d="M773 278h21m-7-7 7 7-7 7" fill="none" stroke="#65cdb4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(808 177)">
+      <rect x="20" y="-25" width="275" height="167" rx="9" fill="#20394c" stroke="#52768a"/>
+      <rect x="10" y="-12" width="275" height="167" rx="9" fill="#314e60" stroke="#668a9a"/>
+      <rect width="275" height="167" rx="9" fill="#eff5f2"/>
+      <rect x="18" y="18" width="43" height="6" rx="3" fill="#2c9d87"/>
+      <text x="18" y="53" fill="#173448" font-size="22" font-weight="bold">A clearer deck</text>
+      <path d="M18 74h145m-145 12h121m-121 12h145" stroke="#7894a3" stroke-width="4" stroke-linecap="round"/>
+      <rect x="18" y="119" width="239" height="30" rx="5" fill="#d6e8e1"/>
+      <text x="30" y="140" fill="#234b42" font-size="15" font-weight="bold">PPTX / HTML / PDF*</text>
+    </g>
+    <text x="60" y="384" fill="#8fa9bb" font-size="15">CONCEPTUAL WORKFLOW · NOT A UI SCREENSHOT</text>
+    <text x="807" y="384" fill="#8fa9bb" font-size="15">*PDF requires LibreOffice.</text>
+  </g>
+</svg>
